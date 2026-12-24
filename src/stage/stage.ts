@@ -7,7 +7,7 @@ import { FINGER_COLORS } from '../core/theory.ts';
 import { SCALE, STRING_Y, buildGuitar, fretX, pressX, stringZ, type Guitar } from './guitar.ts';
 import { Hand } from './hand.ts';
 
-export type View = 'player' | 'front' | 'whole' | 'head' | 'pick' | 'hand';
+export type View = 'player' | 'front' | 'whole' | 'home' | 'head' | 'pick' | 'hand';
 export interface Label { text: string; at: [number, number, number]; side?: 'up' | 'down' }
 
 const INK = '#1c2321';
@@ -102,10 +102,15 @@ export class Stage {
   private pegTurn: { s: number; dir: number } | null = null;
   private lit: { s: number; color: THREE.Color } | null = null;
   private showInset = false;
+  private slide = 0;
+  /** Width in pixels covered by a panel on the left. */
+  inPanel = 0;
   private notes: Note[] = [];
   private last = 0;
   private raf = 0;
   onFrame?: (dt: number) => void;
+  /** Called when the mouse brushes across a string. */
+  onString?: (string: number) => void;
 
   constructor() {
     this.el = document.createElement('div');
@@ -200,7 +205,7 @@ export class Stage {
     this.tunePeg(null);
     this.lightString(null);
     this.setInset(false);
-    this.setHand(true);
+    this.inPanel = 0;
     this.zoom = 1;
     this.orbit.ga = this.orbit.gb = 0;
   }
@@ -220,13 +225,28 @@ export class Stage {
     const c = this.renderer.domElement;
     c.addEventListener('pointerdown', (e) => { from = { x: e.clientX, y: e.clientY, a: this.orbit.ga, b: this.orbit.gb }; c.setPointerCapture(e.pointerId); });
     c.addEventListener('pointermove', (e) => {
-      if (!from) return;
+      if (!from) { this.brush(e); return; }
       this.orbit.ga = Math.max(-1.2, Math.min(1.2, from.a - (e.clientX - from.x) * 0.004));
       this.orbit.gb = Math.max(-0.5, Math.min(0.75, from.b + (e.clientY - from.y) * 0.004));
     });
     c.addEventListener('pointerup', () => { from = null; });
     c.addEventListener('dblclick', () => { this.orbit.ga = this.orbit.gb = 0; this.zoom = 1; this.applyView(); });
     c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = Math.max(0.5, Math.min(2.2, this.zoom * Math.exp(e.deltaY * 0.0012))); this.applyView(); }, { passive: false });
+  }
+
+  private brushAt: THREE.Vector3 | null = null;
+  private brush(e: PointerEvent) {
+    if (!this.onString) return;
+    const { clientWidth: w, clientHeight: hgt } = this.el;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((e.offsetX / w) * 2 - 1, 1 - (e.offsetY / hgt) * 2), this.camera);
+    const p = ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), -0.6), V(0, 0, 0));
+    if (!p) return;
+    this.root.worldToLocal(p);
+    const was = this.brushAt;
+    this.brushAt = p;
+    if (!was || p.x < 1 || p.x > SCALE) return;
+    for (let s = 0; s < 6; s++) { const z = stringZ(s, p.x); if ((was.z - z) * (p.z - z) < 0) this.onString(s); }
   }
 
   // ---------- what screens can ask for ----------
@@ -246,6 +266,7 @@ export class Stage {
     if (this.view === 'player') at(V(f, 0, -0.6), V(0, 19, 11.5));
     else if (this.view === 'front') at(V(f, 0, -0.2), V(0, 20, -10));
     else if (this.view === 'whole') at(V(32, -2, 0), V(-6, 92, 62));
+    else if (this.view === 'home') at(V(28, -2, -1), V(-10, 88, 70));
     else if (this.view === 'head') at(V(-8.6, 0, 0), V(-1, 34, 17));
     else if (this.view === 'pick') at(V(this.guitar.soundHole.x, 0, 0), V(-3, 27, 19));
     else at(V(f - 0.6, 0.5, -1.4), V(-11, 9, 13));
@@ -366,6 +387,11 @@ export class Stage {
     const m = this.lefty ? -1 : 1;
     this.camera.position.set((this.look.x + off.x) * m, this.look.y + off.y, this.look.z + off.z);
     this.camera.lookAt(this.look.x * m, this.look.y, this.look.z);
+    // Slide the picture right to clear the panel on the left.
+    const { clientWidth: w, clientHeight: hgt } = this.el;
+    const shift = this.view === 'home' ? Math.min(760, w * 0.5) : this.view === 'head' ? Math.min(470, w * 0.34) : this.inPanel;
+    this.slide += (shift - this.slide) * k;
+    if (w && hgt) this.camera.setViewOffset(w, hgt, -this.slide / 2, 0, w, hgt);
     this.camera.updateMatrixWorld();
 
     this.guitar.strings.forEach((s) => s.update(dt));
