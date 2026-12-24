@@ -7,8 +7,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const steps = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+// Always a pretend microphone, never the real one.
+app.commandLine.appendSwitch('use-fake-device-for-media-stream');
 if (steps[0].mic) {
-  app.commandLine.appendSwitch('use-fake-device-for-media-stream');
   app.commandLine.appendSwitch('use-file-for-fake-audio-capture', path.resolve(steps[0].mic));
 }
 app.setPath('userData', path.join(app.getPath('temp'), `woodshed-shot-${process.pid}`));
