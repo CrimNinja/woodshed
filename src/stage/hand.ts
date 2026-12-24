@@ -154,6 +154,10 @@ export class Hand {
       f.flat += (f.flatGoal - f.flat) * ease;
       f.press += (f.pressGoal - f.press) * ease;
       f.mcp.set(this.base.x + (i - 1) * SPREAD, this.base.y + [0, 0.25, 0.1, -0.35][i], this.base.z + [0.1, 0, 0.15, 0.6][i]);
+      // Reaching for a near string, the knuckle draws back rather than the finger standing on end.
+      const cramped = Math.max(0, 3.9 - Math.hypot(f.tip.x - f.mcp.x, f.tip.z - f.mcp.z));
+      f.mcp.z -= cramped * 0.85;
+      f.mcp.y -= cramped * 0.35;
       this.solve(f, i);
       this.mesh.material.uniforms.uPress.value[i] = f.press;
     });
