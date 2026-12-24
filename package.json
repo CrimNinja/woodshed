@@ -1,0 +1,35 @@
+{
+  "name": "woodshed",
+  "productName": "Woodshed",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Paste a chord chart, tab or sheet music and learn to play it on guitar",
+  "author": "CrimNinja <7392629+CrimNinja@users.noreply.github.com>",
+  "main": "electron/main.cjs",
+  "devDependencies": {
+    "@coderline/alphatab": "^1.9.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "pdfjs-dist": "^6.5.438",
+    "pngjs": "^7.0.0",
+    "tesseract.js": "^7.0.0",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "scripts": {
+    "dev": "node scripts/vendor.mjs && node scripts/dev.mjs",
+    "build": "node scripts/vendor.mjs && vite build",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\"",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac"
+  }
+}
