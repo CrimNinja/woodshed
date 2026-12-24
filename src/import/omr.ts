@@ -295,7 +295,7 @@ function readGlyph(s: Strip, box: Box, only?: string): { ch: string; score: numb
   // A slashed zero looks like an 8 without the waist.
   if (best.ch === '8') {
     const edge = [5, 6, 7, 8].map((r) => Math.min(Math.max(v[r * W], v[r * W + 1]), Math.max(v[r * W + 8], v[r * W + 9])));
-    if (Math.min(...edge) > 0.55) best.ch = '0';
+    if (Math.min(...edge) > 0.25 && Math.min(...edge) > Math.max(...edge) * 0.65) best.ch = '0';
   }
   return best;
 }
