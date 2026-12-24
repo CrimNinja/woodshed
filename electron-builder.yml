@@ -6,8 +6,8 @@ files: [dist/**, electron/**, package.json, LICENSE]
 publish: null
 win:
   target: [{ target: nsis, arch: [x64] }, { target: portable, arch: [x64] }]
-nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: Woodshed-Setup-${version}.${ext} }
-portable: { artifactName: Woodshed-Portable-${version}.${ext} }
+nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: 'Woodshed-Setup-${version}.${ext}' }
+portable: { artifactName: 'Woodshed-Portable-${version}.${ext}' }
 mac:
   category: public.app-category.music
   target: [{ target: dmg, arch: [arm64, x64] }]
