@@ -97,6 +97,12 @@ function readShape(l: string): [string, Shape] | null {
   return fingers && frets.length === 6 ? [m[1], { frets, fingers }] : null;
 }
 
+/** A chord typed a letter or two off its word still belongs to the whole word. */
+function wordStart(line: string, col: number): number {
+  for (const d of [0, -1, 1, -2, 2]) if (col + d >= line.length || (line[col + d - 1] === ' ' && line[col + d] !== ' ')) return Math.min(line.length, col + d);
+  return col;
+}
+
 const SECTION = /^\s*[[({]?\s*((?:pre-?chorus|chorus|verse|intro|outro|bridge|solo|interlude|refrain|hook|tag|ending|instrumental|break|riff)\b[^\])}:]*)[\])}:]*\s*$/i;
 
 // ---------- chord sheets ----------
@@ -161,7 +167,8 @@ function importChords(text: string): Imported {
       });
       const next = ls[i + 1];
       const hasWords = next?.trim() && !used.has(i + 1) && !isChordLine(next) && !SECTION.test(next) && !next.includes('[');
-      found.forEach((c, k) => add(c.name, share(found.length), hasWords ? next.slice(k ? c.col : 0, found[k + 1]?.col) : undefined));
+      const cuts = found.map((c, k) => (k && hasWords ? wordStart(next, c.col) : 0));
+      found.forEach((c, k) => add(c.name, share(found.length), hasWords ? next.slice(cuts[k], cuts[k + 1]) : undefined));
       if (hasWords) i++;
       continue;
     }

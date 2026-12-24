@@ -91,3 +91,8 @@ test('a list of note names becomes a first-position tune', () => {
 test('says so when there is nothing to read', () => {
   assert.throws(() => importText('hello there, how are you today'), /couldn't find any chords/);
 });
+
+test('chords typed slightly off a word keep the word whole', () => {
+  const { song } = importText('G            D\nWalking down the evening road\nEm           C\nEvery light is turning gold');
+  assert.deepEqual(song.chart!.map((s) => s.lyric), ['Walking down', 'the evening road', 'Every light', 'is turning gold']);
+});
