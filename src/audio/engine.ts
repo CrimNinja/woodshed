@@ -193,6 +193,16 @@ class Mic {
     }
   }
 
+  /** Let go of the microphone. The next thing that needs it opens it again. */
+  stop() {
+    this.source?.disconnect();
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.stream = null;
+    this.level = 0;
+    this.active = false;
+    this.changed('off');
+  }
+
   async choose(deviceId: string) {
     localStorage.setItem(MIC_KEY, deviceId);
     await this.open(deviceId);

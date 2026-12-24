@@ -25,6 +25,8 @@ export class Player {
 
   constructor(song: Song) { this.song = song; }
 
+  /** Where the current pass through the song is pinned to the audio clock. */
+  get anchor() { return this.anchors.at(-1)!; }
   get secondsPerBeat() { return 60 / (this.song.tempo * this.rate); }
   get length() { return songLength(this.song); }
   /** Song position in beats, or before the start while counting in. */
