@@ -1,0 +1,18 @@
+appId: io.github.crimninja.woodshed
+productName: Woodshed
+copyright: Copyright © 2026 CrimNinja
+directories: { output: release, buildResources: build }
+files: [dist/**, electron/**, package.json, LICENSE]
+publish: null
+win:
+  target: [{ target: nsis, arch: [x64] }, { target: portable, arch: [x64] }]
+nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: Woodshed-Setup-${version}.${ext} }
+portable: { artifactName: Woodshed-Portable-${version}.${ext} }
+mac:
+  category: public.app-category.music
+  target: [{ target: dmg, arch: [arm64, x64] }]
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSMicrophoneUsageDescription: Woodshed listens to your guitar to tune it and check what you play. Sound never leaves this computer.
