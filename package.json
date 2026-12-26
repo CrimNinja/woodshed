@@ -32,5 +32,18 @@
     "test": "node --test \"test/*.test.ts\"",
     "dist:win": "npm run build && electron-builder --win",
     "dist:mac": "npm run build && electron-builder --mac"
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "minimatch": "^11.0.27",
+      "semver": "^7.8.6",
+      "tar": "^8.2.1"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.27"
+    },
+    "node-gyp": {
+      "tar": "^8.2.1"
+    }
   }
 }
