@@ -6,6 +6,7 @@ const { pathToFileURL } = require('node:url');
 
 const ROOT = path.join(__dirname, '..', 'dist');
 const DEV_URL = app.isPackaged ? null : process.env.WOODSHED_DEV_URL;
+const MAC = process.platform === 'darwin';
 const HOME = DEV_URL ?? 'app://woodshed/index.html';
 const isOurs = (url) => url.startsWith('app://woodshed/') || (DEV_URL && url.startsWith(DEV_URL));
 
@@ -23,8 +24,11 @@ function serveApp() {
 
 function lockDown() {
   // The microphone is the only permission the app ever needs.
-  session.defaultSession.setPermissionRequestHandler((contents, permission, done, details) => {
-    done(isOurs(contents.getURL()) && (permission === 'media' ? !details.mediaTypes?.includes('video') : permission === 'fullscreen'));
+  session.defaultSession.setPermissionRequestHandler(async (contents, permission, done, details) => {
+    const allowed = isOurs(contents.getURL()) && (permission === 'media' ? !details.mediaTypes?.includes('video') : permission === 'fullscreen');
+    // macOS has its own microphone prompt on top of ours. Ask when the app first
+    // listens, so the reason is obvious and startup never waits for an answer.
+    done(allowed && (!MAC || permission !== 'media' || await systemPreferences.askForMediaAccess('microphone')));
   });
   session.defaultSession.setPermissionCheckHandler((_contents, permission, origin) =>
     isOurs(`${origin.replace(/\/$/, '')}/`) && ['media', 'fullscreen', 'clipboard-read', 'clipboard-sanitized-write'].includes(permission));
@@ -56,17 +60,16 @@ function createWindow() {
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
-app.whenReady().then(async () => {
+app.whenReady().then(() => {
   serveApp();
   lockDown();
-  if (process.platform === 'darwin') await systemPreferences.askForMediaAccess('microphone');
   // Edit roles keep paste working on macOS, where it goes through the menu.
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
+    ...(MAC ? [{ role: 'appMenu' }] : []),
     { role: 'editMenu' },
     { label: 'View', submenu: [{ role: 'togglefullscreen' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'toggleDevTools' }] },
   ]));
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+app.on('window-all-closed', () => { if (!MAC) app.quit(); });
