@@ -28,7 +28,7 @@ Needs Node 24 or later.
     npm run dist:win   # installer and portable app in release/
     npm run dist:mac   # must be run on a Mac
 
-The builds aren't signed, so Windows and macOS will warn the first time you open one.
+The builds aren't signed with a paid certificate, so Windows and macOS will warn the first time you open one. On a Mac, try to open it once, then choose *Open Anyway* in System Settings, Privacy & Security.
 
 `src/core` holds the music logic (chords, arranging, listening, judging) and has no browser dependencies. `src/import` reads files and pictures, `src/audio` handles sound, `src/stage` draws the guitar, and `src/screens` holds the interface.
 

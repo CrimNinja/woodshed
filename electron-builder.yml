@@ -11,7 +11,12 @@ portable: { artifactName: 'Woodshed-Portable-${version}.${ext}' }
 mac:
   category: public.app-category.music
   target: [{ target: dmg, arch: [arm64, x64] }]
-  hardenedRuntime: true
+  # "-" is an ad-hoc signature: free, but Apple Silicon won't run an app without one.
+  # Hardened runtime is only needed for notarizing, and with an ad-hoc signature it
+  # stops the app loading Electron's own framework. With an Apple Developer ID,
+  # remove the identity line and set hardenedRuntime to true.
+  identity: '-'
+  hardenedRuntime: false
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
