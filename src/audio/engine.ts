@@ -3,6 +3,7 @@
 import workletUrl from './mic-worklet.js?url&no-inline';
 import { Listener, SAMPLE_RATE, type Handlers } from '../core/listen.ts';
 import type { Note } from '../core/song.ts';
+import { isMac } from '../ui/dom.ts';
 import { renderPluck } from './string.ts';
 
 const MIC_KEY = 'woodshed.mic';
@@ -188,7 +189,9 @@ class Mic {
       this.changed('on');
     } catch (e) {
       const name = (e as DOMException).name;
-      this.changed('error', name === 'NotAllowedError' ? 'Microphone access is blocked. Allow it for desktop apps in your system privacy settings, then try again.'
+      this.changed('error', name === 'NotAllowedError' ? isMac
+        ? 'Microphone access is blocked. Allow Woodshed in System Settings, Privacy & Security, Microphone, then reopen the app.'
+        : 'Microphone access is blocked. Allow it for desktop apps in your system privacy settings, then try again.'
         : name === 'NotFoundError' ? 'No microphone found. Plug one in and try again.' : 'The microphone didn\'t open. Another app may be using it.');
     }
   }

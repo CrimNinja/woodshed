@@ -67,3 +67,5 @@ export function toggle(name: string, ico: string, on: boolean, change: (on: bool
   return b;
 }
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+export const isMac = navigator.platform.startsWith('Mac');

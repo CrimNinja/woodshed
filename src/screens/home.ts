@@ -4,7 +4,7 @@ import { chordsUsed, expandChart, type Song } from '../core/song.ts';
 import { displayName } from '../core/chords.ts';
 import { starters } from '../library.ts';
 import { stage } from '../stage/stage.ts';
-import { h, icon } from '../ui/dom.ts';
+import { h, icon, isMac } from '../ui/dom.ts';
 import { data, removeSong } from '../ui/store.ts';
 
 const EXAMPLE = `G          D
@@ -13,7 +13,7 @@ Em         C
 and here's another one`;
 
 export function homeScreen({ read, error }: { read: (what: File | string) => Promise<void>; error: string }): Screen {
-  const box = h('textarea', { placeholder: 'Paste chords, tab, or a picture of sheet music (Ctrl+V)', spellcheck: false, 'aria-label': 'Paste music here' });
+  const box = h('textarea', { placeholder: `Paste chords, tab, or a picture of sheet music (${isMac ? '⌘V' : 'Ctrl+V'})`, spellcheck: false, 'aria-label': 'Paste music here' });
   const file = h('input', { type: 'file', hidden: true, accept: 'image/*,.pdf,.txt,.tab,.cho,.crd,.pro,.chordpro,.abc,.xml,.musicxml,.mxl,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.gp8', onchange: () => file.files?.[0] && void read(file.files[0]) });
   const wrong = h('p.error', { role: 'alert', hidden: !error }, error);
   const show = () => { if (box.value.trim()) void read(box.value); else { wrong.hidden = false; wrong.textContent = 'Paste something first, or try the example.'; box.focus(); } };
