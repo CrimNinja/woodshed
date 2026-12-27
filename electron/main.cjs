@@ -63,11 +63,13 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.whenReady().then(() => {
   serveApp();
   lockDown();
-  // Edit roles keep paste working on macOS, where it goes through the menu.
+  // macOS shortcuts only exist if a menu item has them: Edit gives paste, File
+  // gives Cmd+W and Window gives Cmd+M.
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(MAC ? [{ role: 'appMenu' }] : []),
+    ...(MAC ? [{ role: 'appMenu' }, { role: 'fileMenu' }] : []),
     { role: 'editMenu' },
     { label: 'View', submenu: [{ role: 'togglefullscreen' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'toggleDevTools' }] },
+    ...(MAC ? [{ role: 'windowMenu' }] : []),
   ]));
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
