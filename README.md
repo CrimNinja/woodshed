@@ -26,7 +26,9 @@ Needs Node 24 or later.
     npm run dev        # run with live reload
     npm test
     npm run dist:win   # installer and portable app in release/
-    npm run dist:mac   # must be run on a Mac
+    npm run dist:mac   # disk images in release/, must be run on a Mac
+
+The Mac build makes two disk images: `arm64` for Apple Silicon and `x64` for Intel.
 
 The builds aren't signed with a paid certificate, so Windows and macOS will warn the first time you open one. On a Mac, try to open it once, then choose *Open Anyway* in System Settings, Privacy & Security.
 
