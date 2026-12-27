@@ -31,7 +31,8 @@
     "typecheck": "tsc",
     "test": "node --test \"test/*.test.ts\"",
     "dist:win": "npm run build && electron-builder --win",
-    "dist:mac": "npm run build && electron-builder --mac"
+    "dist:mac": "npm run build && electron-builder --mac",
+    "check:mac": "node scripts/check-mac.mjs"
   },
   "overrides": {
     "app-builder-lib": {
